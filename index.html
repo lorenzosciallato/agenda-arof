@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funeral Care - Agenda Gestionale Professionale</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #7f8c8d;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --done: #95a5a6;
+            --highlight: #d4af37;
+            --danger: #e74c3c;
+            --success: #27ae60;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: var(--primary);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #clock {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--highlight);
+            background: var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-size: 2rem; }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            height: fit-content;
+            margin-bottom: 20px;
+        }
+
+        /* --- CALENDARIO --- */
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .day {
+            padding: 12px 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+
+        .day:hover { background: #eee; }
+        .day.selected { background: var(--primary); color: white; font-weight: bold; }
+        .day.today { border: 2px solid var(--highlight); }
+        .day-name { font-weight: bold; font-size: 0.7rem; text-transform: uppercase; color: var(--accent); padding-bottom: 10px; }
+
+        /* --- TASK LIST --- */
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+
+        .task-text {
+            flex-grow: 1;
+            padding: 5px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .task-text:focus {
+            outline: none;
+            border-color: var(--highlight);
+            background: #fffdf0;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: var(--done);
+        }
+
+        .check-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .check-btn.active { background: var(--success); border-color: var(--success); color: white; }
+        .check-btn.active::after { content: '✓'; font-weight: bold; }
+
+        .add-task-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: #f8f9fa;
+            border: 2px dashed var(--accent);
+            color: var(--accent);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        /* --- NOTE AREA --- */
+        #note-editor {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            background: #fffef0; /* Colore carta leggera */
+            font-family: inherit;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        #note-editor:focus { border-color: var(--highlight); }
+
+        /* --- ACCORDION --- */
+        .accordion {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .acc-header {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .acc-content {
+            padding: 15px;
+            display: none;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+
+        .close-day-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .close-day-btn:hover { background: #1a252f; }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Funeral Care</h1>
+    <div id="clock">00:00:00</div>
+</header>
+
+<div class="container">
+    <div class="side-panel">
+        <div class="card">
+            <div class="calendar-controls">
+                <select id="month-select" onchange="renderCalendar()"></select>
+                <select id="year-select" onchange="renderCalendar()"></select>
+            </div>
+            <div class="days-grid" id="calendar-grid"></div>
+        </div>
+
+        <div class="accordion">
+            <div class="acc-header" onclick="toggleAcc()">
+                <span>📞 Numeri Utili</span>
+                <span>▼</span>
+            </div>
+            <div class="acc-content" id="acc-content">
+                <p><strong>Noni:</strong> 3336384561</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="card">
+            <h2 id="current-selection-title">Gestione Mansioni</h2>
+            <p id="current-selection-date" style="color: var(--accent); margin-bottom: 20px; font-size: 0.9rem;"></p>
+            
+            <div id="task-list"></div>
+            
+            <button class="add-task-btn" onclick="addNewTask()">+ Aggiungi nuova mansione</button>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 10px;">📝 Note del Giorno</h3>
+            <textarea id="note-editor" placeholder="Scrivi qui appunti importanti per questa data..." oninput="saveCurrentState()"></textarea>
+            
+            <button class="close-day-btn" onclick="downloadDaySummary()">💾 CHIUDI GIORNATA (Scarica Report)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const months = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+    let selectedDateKey = ""; 
+
+    window.onload = () => {
+        setupSelects();
+        updateClock();
+        setInterval(updateClock, 1000);
+        const today = new Date();
+        selectDay(today.getDate(), today.getMonth(), today.getFullYear());
+    };
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString('it-IT');
+    }
+
+    function setupSelects() {
+        const mSel = document.getElementById('month-select');
+        const ySel = document.getElementById('year-select');
+        const now = new Date();
+        months.forEach((m, i) => {
+            let opt = new Option(m, i);
+            if(i === now.getMonth()) opt.selected = true;
+            mSel.add(opt);
+        });
+        for(let i = now.getFullYear() - 1; i <= now.getFullYear() + 2; i++) {
+            let opt = new Option(i, i);
+            if(i === now.getFullYear()) opt.selected = true;
+            ySel.add(opt);
+        }
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const grid = document.getElementById('calendar-grid');
+        const month = parseInt(document.getElementById('month-select').value);
+        const year = parseInt(document.getElementById('year-select').value);
+        grid.innerHTML = '';
+        ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].forEach(d => grid.innerHTML += `<div class="day-name">${d}</div>`);
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let offset = firstDay === 0 ? 6 : firstDay - 1;
+        for(let i=0; i<offset; i++) grid.innerHTML += `<div></div>`;
+        const today = new Date();
+        for(let d=1; d<=daysInMonth; d++) {
+            const dateKey = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            const isToday = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear()) ? 'today' : '';
+            const isSelected = dateKey === selectedDateKey ? 'selected' : '';
+            grid.innerHTML += `<div class="day ${isToday} ${isSelected}" onclick="selectDay(${d}, ${month}, ${year})">${d}</div>`;
+        }
+    }
+
+    function selectDay(d, m, y) {
+        selectedDateKey = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        document.getElementById('current-selection-date').innerText = `${d} ${months[m]} ${y}`;
+        renderCalendar();
+        loadDataForDate(selectedDateKey);
+    }
+
+    function loadDataForDate(dateKey) {
+        // Carica Task
+        const list = document.getElementById('task-list');
+        list.innerHTML = '';
+        const savedTasks = localStorage.getItem(`tasks_${dateKey}`);
+        if(savedTasks) {
+            JSON.parse(savedTasks).forEach(t => renderTaskItem(t.text, t.completed));
+        } else {
+            for(let i=0; i<3; i++) addNewTask();
+        }
+
+        // Carica Note
+        const savedNotes = localStorage.getItem(`notes_${dateKey}`);
+        document.getElementById('note-editor').value = savedNotes || "";
+    }
+
+    function addNewTask(text = "Scrivi una mansione...", completed = false) {
+        renderTaskItem(text, completed);
+        saveCurrentState();
+    }
+
+    function renderTaskItem(text, completed) {
+        const list = document.getElementById('task-list');
+        const div = document.createElement('div');
+        div.className = 'task-item';
+        div.innerHTML = `
+            <div class="check-btn ${completed ? 'active' : ''}" onclick="toggleTask(this)"></div>
+            <input type="text" class="task-text ${completed ? 'completed' : ''}" value="${text}" 
+                   onclick="this.select()" onchange="saveCurrentState()" onkeydown="if(event.key==='Enter') this.blur()">
+            <span style="cursor:pointer; color:var(--danger); font-weight:bold" onclick="this.parentElement.remove(); saveCurrentState()">✕</span>
+        `;
+        list.appendChild(div);
+    }
+
+    function toggleTask(btn) {
+        btn.classList.toggle('active');
+        btn.nextElementSibling.classList.toggle('completed');
+        saveCurrentState();
+    }
+
+    function saveCurrentState() {
+        if(!selectedDateKey) return;
+        const tasks = [];
+        document.querySelectorAll('.task-item').forEach(item => {
+            tasks.push({
+                text: item.querySelector('.task-text').value,
+                completed: item.querySelector('.check-btn').classList.contains('active')
+            });
+        });
+        localStorage.setItem(`tasks_${selectedDateKey}`, JSON.stringify(tasks));
+        localStorage.setItem(`notes_${selectedDateKey}`, document.getElementById('note-editor').value);
+    }
+
+    function toggleAcc() {
+        const content = document.getElementById('acc-content');
+        content.style.display = content.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function downloadDaySummary() {
+        const tasks = JSON.parse(localStorage.getItem(`tasks_${selectedDateKey}`)) || [];
+        const notes = localStorage.getItem(`notes_${selectedDateKey}`) || "";
+        
+        let content = `REPORT FUNERAL CARE - DATA: ${selectedDateKey}\n`;
+        content += `------------------------------------------\n\n`;
+        content += `MANSIONI:\n`;
+        tasks.forEach((t, i) => {
+            content += `${i+1}. ${t.completed ? "[FATTO]" : "[DA FARE]"} - ${t.text}\n`;
+        });
+        content += `\nNOTE DEL GIORNO:\n`;
+        content += `${notes || "Nessuna nota inserita."}\n`;
+
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Report_${selectedDateKey}.txt`;
+        a.click();
+    }
+</script>
+
+</body>
+</html>
